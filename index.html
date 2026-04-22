@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>未來智能研究院</title>
+  <meta name="description" content="未來智能研究院是一個虛構的人工智慧研究實驗室，專注於前瞻技術、基礎研究與實務應用。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0c1128;
+      --panel: rgba(13, 18, 39, 0.68);
+      --panel-strong: rgba(20, 26, 55, 0.82);
+      --line: rgba(130, 149, 255, 0.18);
+      --text: #f4f7ff;
+      --muted: #a2adcf;
+      --primary: #64d8ff;
+      --secondary: #8a6bff;
+      --accent: #2de2c7;
+      --glow: 0 0 30px rgba(100, 216, 255, 0.22);
+      --radius-lg: 28px;
+      --radius-md: 22px;
+      --radius-sm: 16px;
+      --shadow: 0 30px 80px rgba(2, 4, 15, 0.5);
+      --max-width: 1180px;
+      --nav-height: 84px;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(100, 216, 255, 0.16), transparent 26%),
+        radial-gradient(circle at 85% 15%, rgba(138, 107, 255, 0.18), transparent 24%),
+        radial-gradient(circle at 50% 100%, rgba(45, 226, 199, 0.08), transparent 36%),
+        linear-gradient(180deg, #040611 0%, #060a16 30%, #050816 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto;
+      width: 42vw;
+      height: 42vw;
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      top: -12vw;
+      left: -8vw;
+      background: radial-gradient(circle, rgba(100, 216, 255, 0.6), rgba(100, 216, 255, 0));
+    }
+
+    body::after {
+      right: -10vw;
+      bottom: -14vw;
+      background: radial-gradient(circle, rgba(138, 107, 255, 0.58), rgba(138, 107, 255, 0));
+      animation-duration: 24s;
+    }
+
+    .grid-overlay,
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .grid-overlay {
+      background-image:
+        linear-gradient(rgba(134, 152, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(134, 152, 255, 0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      opacity: 0.45;
+    }
+
+    .noise-overlay {
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.025), transparent 20%),
+        radial-gradient(circle at 75% 0%, rgba(255, 255, 255, 0.02), transparent 22%),
+        radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.018), transparent 18%);
+      mix-blend-mode: screen;
+    }
+
+    .particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.58;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .site-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: min(calc(100% - 2rem), var(--max-width));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 100px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.4rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 42px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(100, 216, 255, 0), rgba(100, 216, 255, 0.9));
+      box-shadow: var(--glow);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 6vw, 5.8rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      max-width: 11ch;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    h3 {
+      font-size: 1.28rem;
+      line-height: 1.35;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.07rem;
+      line-height: 1.85;
+      max-width: 60ch;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(22px);
+      background: rgba(5, 8, 22, 0.55);
+      border-bottom: 1px solid rgba(120, 137, 227, 0.12);
+    }
+
+    .nav {
+      min-height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(135deg, rgba(100, 216, 255, 0.2), rgba(138, 107, 255, 0.38)),
+        rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(147, 161, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 10px 30px rgba(56, 89, 216, 0.16);
+    }
+
+    .brand-mark svg {
+      width: 22px;
+      height: 22px;
+      color: var(--text);
+    }
+
+    .brand-text {
+      font-size: 1.02rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 0.75rem 0.95rem;
+      border-radius: 999px;
+      color: var(--muted);
+      transition: color 220ms ease, background 220ms ease, transform 220ms ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0.35rem;
+      width: 0;
+      height: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 999px;
+      transition: width 220ms ease;
+      box-shadow: var(--glow);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-1px);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a:focus-visible::after {
+      width: 58%;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(141, 160, 255, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-radius: 14px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 220ms ease, transform 220ms ease;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .menu-toggle svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .hero {
+      position: relative;
+      padding: 54px 0 74px;
+      overflow: hidden;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
+      gap: 2.4rem;
+      align-items: center;
+    }
+
+    .hero-copy {
+      padding: 3rem 0;
+    }
+
+    .hero-copy .eyebrow {
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-copy p {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      line-height: 1.95;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+
+    .hero-actions {
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      justify-content: center;
+      padding: 0.96rem 1.5rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background 220ms ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.18), transparent 35%, transparent 65%, rgba(255, 255, 255, 0.18));
+      transform: translateX(-120%);
+      transition: transform 480ms ease;
+    }
+
+    .btn:hover::before {
+      transform: translateX(120%);
+    }
+
+    .btn-primary {
+      color: #03111f;
+      background: linear-gradient(135deg, #70e7ff, #8c7dff);
+      box-shadow: 0 16px 40px rgba(96, 128, 255, 0.32);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(157, 170, 255, 0.18);
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 44px rgba(82, 120, 255, 0.24);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2.4rem;
+    }
+
+    .hero-stat {
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(157, 170, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 1.45rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-stat span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .hero-card {
+      position: relative;
+      padding: 1.25rem;
+      border-radius: 32px;
+      background:
+        linear-gradient(180deg, rgba(20, 26, 55, 0.95), rgba(9, 13, 30, 0.88));
+      border: 1px solid rgba(129, 145, 255, 0.18);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -25% auto auto 8%;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(100, 216, 255, 0.28), transparent 68%);
+      filter: blur(10px);
+    }
+
+    .visual-main {
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 420px;
+      position: relative;
+      background: linear-gradient(160deg, rgba(9, 16, 42, 0.75), rgba(13, 20, 46, 0.25));
+    }
+
+    .visual-main img,
+    .visual-main svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.92;
+      mix-blend-mode: screen;
+      filter: saturate(1.1) contrast(1.05);
+    }
+
+    .visual-main::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(5, 8, 22, 0.08), rgba(5, 8, 22, 0.58)),
+        radial-gradient(circle at top right, rgba(100, 216, 255, 0.25), transparent 26%);
+    }
+
+    .floating-panel {
+      position: absolute;
+      padding: 1rem 1.1rem;
+      border-radius: 20px;
+      background: rgba(13, 18, 39, 0.7);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(146, 160, 255, 0.18);
+      box-shadow: 0 20px 50px rgba(1, 6, 22, 0.4);
+    }
+
+    .floating-panel strong {
+      display: block;
+      font-size: 1.3rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .floating-panel span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .floating-panel.top {
+      top: 1.4rem;
+      right: -1.5rem;
+      animation: bob 5.5s ease-in-out infinite;
+    }
+
+    .floating-panel.bottom {
+      left: -1.2rem;
+      bottom: 1.8rem;
+      animation: bob 6.8s ease-in-out infinite reverse;
+    }
+
+    .glass-panel {
+      background: var(--panel);
+      border: 1px solid rgba(144, 158, 255, 0.14);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .about-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+      gap: 1.5rem;
+      padding: 1.8rem;
+    }
+
+    .about-copy {
+      padding: 0.7rem 0.4rem;
+    }
+
+    .about-copy p + p {
+      margin-top: 1rem;
+    }
+
+    .about-highlights {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .highlight-card {
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(145, 160, 255, 0.14);
+    }
+
+    .highlight-card strong {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 1.04rem;
+    }
+
+    .highlight-card p {
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 0.96rem;
+    }
+
+    .research-grid,
+    .projects-grid,
+    .team-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .research-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .team-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .projects-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      position: relative;
+      padding: 1.45rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(19, 25, 54, 0.7), rgba(10, 14, 31, 0.76));
+      border: 1px solid rgba(145, 160, 255, 0.14);
+      overflow: hidden;
+      transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: auto auto -50% -10%;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(100, 216, 255, 0.16), transparent 70%);
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+
+    .card:hover,
+    .card:focus-within {
+      transform: translateY(-6px);
+      border-color: rgba(103, 217, 255, 0.34);
+      box-shadow: 0 24px 60px rgba(5, 11, 28, 0.45);
+    }
+
+    .card:hover::before,
+    .card:focus-within::before {
+      opacity: 1;
+    }
+
+    .research-media {
+      position: relative;
+      height: 180px;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .research-media img,
+    .research-media svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.04);
+    }
+
+    .research-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(7, 11, 25, 0.08), rgba(7, 11, 25, 0.52)),
+        linear-gradient(135deg, rgba(100, 216, 255, 0.18), rgba(138, 107, 255, 0.2));
+    }
+
+    .icon-badge {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 9, 23, 0.65);
+      border: 1px solid rgba(159, 171, 255, 0.22);
+      backdrop-filter: blur(10px);
+      z-index: 1;
+    }
+
+    .icon-badge svg {
+      width: 22px;
+      height: 22px;
+      color: #dcf7ff;
+    }
+
+    .card p {
+      margin-top: 0.7rem;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 0.97rem;
+    }
+
+    .team-card {
+      padding: 1.3rem;
+    }
+
+    .team-photo {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 22px;
+      overflow: hidden;
+      margin-bottom: 1.15rem;
+    }
+
+    .team-photo img,
+    .team-photo svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.02) contrast(1.04);
+    }
+
+    .team-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(6, 9, 21, 0) 35%, rgba(6, 9, 21, 0.72) 100%),
+        linear-gradient(135deg, rgba(100, 216, 255, 0.12), rgba(138, 107, 255, 0.2));
+    }
+
+    .role {
+      display: inline-block;
+      margin-top: 0.65rem;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(100, 216, 255, 0.08);
+      border: 1px solid rgba(100, 216, 255, 0.18);
+      color: #b8efff;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .project-card {
+      min-height: 100%;
+      padding-top: 1.7rem;
+    }
+
+    .project-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: #d3e9ff;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(155, 169, 255, 0.16);
+      margin-bottom: 1rem;
+    }
+
+    .contact-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 1.4rem;
+      align-items: stretch;
+    }
+
+    .contact-info,
+    .contact-form {
+      padding: 1.6rem;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .info-item {
+      padding: 1rem 1.05rem;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 162, 255, 0.12);
+    }
+
+    .info-item strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 1rem;
+    }
+
+    .info-item span {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .contact-form form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .field label {
+      font-size: 0.95rem;
+      color: #dbe4ff;
+      font-weight: 500;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(151, 165, 255, 0.14);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+      padding: 0.95rem 1rem;
+      outline: none;
+      transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: rgba(100, 216, 255, 0.5);
+      box-shadow: 0 0 0 4px rgba(100, 216, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .field textarea {
+      min-height: 150px;
+    }
+
+    .form-status {
+      min-height: 1.5rem;
+      color: #b7f8db;
+      font-size: 0.94rem;
+    }
+
+    .footer {
+      padding: 2.2rem 0 3rem;
+      border-top: 1px solid rgba(119, 135, 223, 0.14);
+      background: rgba(4, 7, 19, 0.65);
+      backdrop-filter: blur(18px);
+    }
+
+    .footer-layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-copy,
+    .footer-links {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      transition: color 220ms ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 700ms ease, transform 700ms ease;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(4vw, 3vw, 0) scale(1.08);
+      }
+    }
+
+    @keyframes bob {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .hero-layout,
+      .about-panel,
+      .contact-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .research-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .team-grid,
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero-copy {
+        padding-top: 1.5rem;
+      }
+
+      .hero-visual {
+        max-width: 720px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: calc(100% + 0.8rem);
+        left: 1rem;
+        right: 1rem;
+        display: grid;
+        gap: 0.35rem;
+        padding: 0.7rem;
+        border-radius: 24px;
+        background: rgba(8, 12, 28, 0.92);
+        border: 1px solid rgba(147, 160, 255, 0.16);
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: opacity 220ms ease, transform 220ms ease;
+      }
+
+      .nav-links.is-open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .nav-links a {
+        padding: 0.95rem 1rem;
+      }
+
+      .hero {
+        padding-top: 28px;
+      }
+
+      .floating-panel.top {
+        right: 1rem;
+        top: 1rem;
+      }
+
+      .floating-panel.bottom {
+        left: 1rem;
+        bottom: 1rem;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .section {
+        padding: 84px 0;
+      }
+
+      .container {
+        width: min(calc(100% - 1.2rem), var(--max-width));
+      }
+
+      .hero-stats,
+      .research-grid,
+      .team-grid,
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card {
+        padding: 0.9rem;
+        border-radius: 26px;
+      }
+
+      .visual-main {
+        min-height: 340px;
+      }
+
+      .floating-panel {
+        position: relative;
+        inset: auto;
+        margin-top: 1rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .section-header {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .footer-layout {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="particle-canvas" aria-hidden="true"></canvas>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <div class="site-shell">
+    <header class="topbar">
+      <div class="container nav">
+        <a class="brand" href="#home" aria-label="未來智能研究院">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18"></path>
+              <path d="M6 8.5 12 3l6 5.5"></path>
+              <path d="M6 15.5 12 21l6-5.5"></path>
+              <circle cx="12" cy="12" r="2.6"></circle>
+            </svg>
+          </span>
+          <span class="brand-text">未來智能研究院</span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+          <a href="#home">首頁</a>
+          <a href="#about">關於我們</a>
+          <a href="#research">研究領域</a>
+          <a href="#team">團隊</a>
+          <a href="#contact">聯絡我們</a>
+        </nav>
+
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="navLinks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M4 7h16"></path>
+            <path d="M4 12h16"></path>
+            <path d="M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="container hero-layout">
+          <div class="hero-copy reveal">
+            <div class="eyebrow">前沿研究與產業實踐</div>
+            <h1>打造下一世代人工智慧</h1>
+            <p>我們致力於推動人工智慧的邊界，改變世界的未來。結合基礎研究、系統工程與跨域合作，我們正在打造更可信、更高效、也更具創造力的智能系統。</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#about">了解更多</a>
+              <a class="btn btn-secondary" href="#research">探索研究領域</a>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <strong>十二項</strong>
+                <span>核心研究專案</span>
+              </div>
+              <div class="hero-stat">
+                <strong>八組</strong>
+                <span>跨域合作團隊</span>
+              </div>
+              <div class="hero-stat">
+                <strong>全天候</strong>
+                <span>智能平台驗證</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal">
+            <div class="hero-card">
+              <div class="visual-main">
+                <svg viewBox="0 0 900 1100" role="img" aria-label="人工智慧研究控制台與神經網路視覺">
+                  <defs>
+                    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#08111f"></stop>
+                      <stop offset="55%" stop-color="#102447"></stop>
+                      <stop offset="100%" stop-color="#1b1240"></stop>
+                    </linearGradient>
+                    <linearGradient id="heroLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#64d8ff"></stop>
+                      <stop offset="100%" stop-color="#8a6bff"></stop>
+                    </linearGradient>
+                    <radialGradient id="heroGlow" cx="50%" cy="40%" r="55%">
+                      <stop offset="0%" stop-color="#64d8ff" stop-opacity="0.9"></stop>
+                      <stop offset="100%" stop-color="#64d8ff" stop-opacity="0"></stop>
+                    </radialGradient>
+                  </defs>
+                  <rect width="900" height="1100" fill="url(#heroBg)"></rect>
+                  <g opacity="0.18" stroke="#6ea0ff">
+                    <path d="M80 180H820"></path>
+                    <path d="M80 360H820"></path>
+                    <path d="M80 540H820"></path>
+                    <path d="M80 720H820"></path>
+                    <path d="M80 900H820"></path>
+                    <path d="M160 120V980"></path>
+                    <path d="M320 120V980"></path>
+                    <path d="M480 120V980"></path>
+                    <path d="M640 120V980"></path>
+                  </g>
+                  <circle cx="635" cy="210" r="170" fill="url(#heroGlow)" opacity="0.55"></circle>
+                  <g transform="translate(110 170)">
+                    <rect x="0" y="0" width="680" height="440" rx="30" fill="rgba(7,16,32,0.62)" stroke="rgba(133,154,255,0.35)"></rect>
+                    <rect x="34" y="36" width="190" height="94" rx="20" fill="rgba(255,255,255,0.05)" stroke="rgba(120,220,255,0.25)"></rect>
+                    <rect x="244" y="36" width="402" height="94" rx="20" fill="rgba(255,255,255,0.04)" stroke="rgba(138,107,255,0.25)"></rect>
+                    <path d="M54 104C96 65 130 128 170 84C188 64 204 60 214 66" fill="none" stroke="url(#heroLine)" stroke-width="5" stroke-linecap="round"></path>
+                    <g fill="#9ceeff">
+                      <circle cx="54" cy="104" r="6"></circle>
+                      <circle cx="102" cy="77" r="6"></circle>
+                      <circle cx="138" cy="102" r="6"></circle>
+                      <circle cx="170" cy="84" r="6"></circle>
+                    </g>
+                    <g transform="translate(272 57)">
+                      <rect x="0" y="0" width="156" height="14" rx="7" fill="rgba(255,255,255,0.08)"></rect>
+                      <rect x="0" y="28" width="248" height="10" rx="5" fill="rgba(100,216,255,0.2)"></rect>
+                      <rect x="0" y="52" width="208" height="10" rx="5" fill="rgba(138,107,255,0.2)"></rect>
+                    </g>
+                    <g transform="translate(60 182)">
+                      <rect x="0" y="0" width="246" height="208" rx="24" fill="rgba(255,255,255,0.03)" stroke="rgba(130,149,255,0.2)"></rect>
+                      <circle cx="123" cy="104" r="56" fill="none" stroke="rgba(100,216,255,0.38)" stroke-width="2"></circle>
+                      <circle cx="123" cy="104" r="84" fill="none" stroke="rgba(138,107,255,0.22)" stroke-width="2"></circle>
+                      <g fill="#d8f9ff">
+                        <circle cx="123" cy="104" r="12"></circle>
+                        <circle cx="123" cy="48" r="8"></circle>
+                        <circle cx="175" cy="82" r="8"></circle>
+                        <circle cx="157" cy="150" r="8"></circle>
+                        <circle cx="92" cy="154" r="8"></circle>
+                        <circle cx="66" cy="84" r="8"></circle>
+                      </g>
+                      <g stroke="url(#heroLine)" stroke-width="3" opacity="0.9">
+                        <path d="M123 104L123 48"></path>
+                        <path d="M123 104L175 82"></path>
+                        <path d="M123 104L157 150"></path>
+                        <path d="M123 104L92 154"></path>
+                        <path d="M123 104L66 84"></path>
+                      </g>
+                    </g>
+                    <g transform="translate(338 182)">
+                      <rect x="0" y="0" width="278" height="208" rx="24" fill="rgba(255,255,255,0.03)" stroke="rgba(130,149,255,0.2)"></rect>
+                      <path d="M28 150C68 150 78 84 122 84C159 84 165 120 194 120C221 120 229 66 250 54" fill="none" stroke="url(#heroLine)" stroke-width="6" stroke-linecap="round"></path>
+                      <g fill="#d8f9ff">
+                        <circle cx="28" cy="150" r="7"></circle>
+                        <circle cx="72" cy="122" r="7"></circle>
+                        <circle cx="122" cy="84" r="7"></circle>
+                        <circle cx="194" cy="120" r="7"></circle>
+                        <circle cx="250" cy="54" r="7"></circle>
+                      </g>
+                      <rect x="30" y="32" width="106" height="16" rx="8" fill="rgba(255,255,255,0.08)"></rect>
+                      <rect x="30" y="58" width="154" height="12" rx="6" fill="rgba(255,255,255,0.05)"></rect>
+                    </g>
+                  </g>
+                  <g transform="translate(196 716)">
+                    <rect x="0" y="0" width="508" height="210" rx="34" fill="rgba(7,15,32,0.78)" stroke="rgba(120,220,255,0.22)"></rect>
+                    <rect x="62" y="48" width="118" height="118" rx="24" fill="rgba(100,216,255,0.08)" stroke="rgba(100,216,255,0.36)"></rect>
+                    <rect x="96" y="82" width="50" height="50" rx="12" fill="rgba(216,249,255,0.95)"></rect>
+                    <g stroke="url(#heroLine)" stroke-width="5" stroke-linecap="round">
+                      <path d="M121 48V20"></path>
+                      <path d="M121 166V194"></path>
+                      <path d="M62 107H34"></path>
+                      <path d="M180 107H208"></path>
+                    </g>
+                    <g transform="translate(238 54)">
+                      <rect x="0" y="0" width="208" height="16" rx="8" fill="rgba(255,255,255,0.08)"></rect>
+                      <rect x="0" y="34" width="178" height="12" rx="6" fill="rgba(100,216,255,0.16)"></rect>
+                      <rect x="0" y="58" width="162" height="12" rx="6" fill="rgba(138,107,255,0.16)"></rect>
+                      <rect x="0" y="98" width="86" height="46" rx="16" fill="rgba(255,255,255,0.05)"></rect>
+                      <rect x="102" y="98" width="86" height="46" rx="16" fill="rgba(255,255,255,0.05)"></rect>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+              <div class="floating-panel top">
+                <strong>自主推理</strong>
+                <span>模型架構與決策路徑優化</span>
+              </div>
+              <div class="floating-panel bottom">
+                <strong>可信部署</strong>
+                <span>從研究原型到真實場景驗證</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="about">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <div class="eyebrow">關於我們</div>
+              <h2>以研究驅動未來，以技術回應世界</h2>
+            </div>
+            <p class="lead">未來智能研究院是一個聚焦於通用智能、推理系統與人機協作的虛構研究機構。我們以長期視野探索可擴展的模型能力，同時重視安全性、透明度與實際落地價值。</p>
+          </div>
+
+          <div class="about-panel glass-panel reveal">
+            <div class="about-copy">
+              <p class="lead">我們相信真正具影響力的人工智慧，不只來自更大的模型，也來自更嚴謹的研究方法、更高品質的資料治理，以及更貼近真實需求的系統設計。研究院以多學科合作為核心，整合演算法、平台工程與產品驗證流程，持續縮短創新從概念到部署的距離。</p>
+              <p class="lead">在每一項專案中，我們都以可靠性與可解釋性為底線，透過快速迭代、實驗追蹤與風險評估，建立能夠被產業與社會安心採用的智能能力。</p>
+            </div>
+            <div class="about-highlights">
+              <div class="highlight-card">
+                <strong>研究使命</strong>
+                <p>建立能理解複雜世界、支援高價值決策，並與人類穩定協作的人工智慧系統。</p>
+              </div>
+              <div class="highlight-card">
+                <strong>方法論</strong>
+                <p>從基礎模型、資料流程到部署監測，採用端到端驗證架構，確保每項能力可持續擴充。</p>
+              </div>
+              <div class="highlight-card">
+                <strong>合作模式</strong>
+                <p>串連學術研究、產業夥伴與產品團隊，讓創新成果快速進入高影響力場景。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="research">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <div class="eyebrow">研究領域</div>
+              <h2>多維度探索智能能力的核心邊界</h2>
+            </div>
+            <p class="lead">研究方向涵蓋模型訓練、語意理解、視覺推理與決策學習，並以模組化平台支援快速實驗與部署驗證。</p>
+          </div>
+
+          <div class="research-grid">
+            <article class="card reveal">
+              <div class="research-media">
+                <svg viewBox="0 0 640 480" role="img" aria-label="機器學習神經網路示意圖">
+                  <defs>
+                    <linearGradient id="mlBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#08111f"></stop>
+                      <stop offset="100%" stop-color="#172549"></stop>
+                    </linearGradient>
+                    <linearGradient id="mlLine" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#64d8ff"></stop>
+                      <stop offset="100%" stop-color="#8a6bff"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="640" height="480" fill="url(#mlBg)"></rect>
+                  <g opacity="0.18" stroke="#8db2ff">
+                    <path d="M0 120H640"></path>
+                    <path d="M0 240H640"></path>
+                    <path d="M0 360H640"></path>
+                    <path d="M160 0V480"></path>
+                    <path d="M320 0V480"></path>
+                    <path d="M480 0V480"></path>
+                  </g>
+                  <g stroke="url(#mlLine)" stroke-width="3" opacity="0.8">
+                    <path d="M130 120L290 90L460 150"></path>
+                    <path d="M130 120L290 240L460 150"></path>
+                    <path d="M130 120L290 390L460 150"></path>
+                    <path d="M130 240L290 90L460 240"></path>
+                    <path d="M130 240L290 240L460 240"></path>
+                    <path d="M130 240L290 390L460 240"></path>
+                    <path d="M130 360L290 90L460 330"></path>
+                    <path d="M130 360L290 240L460 330"></path>
+                    <path d="M130 360L290 390L460 330"></path>
+                  </g>
+                  <g fill="#d8f9ff">
+                    <circle cx="130" cy="120" r="14"></circle>
+                    <circle cx="130" cy="240" r="14"></circle>
+                    <circle cx="130" cy="360" r="14"></circle>
+                    <circle cx="290" cy="90" r="14"></circle>
+                    <circle cx="290" cy="240" r="14"></circle>
+                    <circle cx="290" cy="390" r="14"></circle>
+                    <circle cx="460" cy="150" r="14"></circle>
+                    <circle cx="460" cy="240" r="14"></circle>
+                    <circle cx="460" cy="330" r="14"></circle>
+                  </g>
+                  <circle cx="500" cy="110" r="86" fill="#64d8ff" opacity="0.12"></circle>
+                </svg>
+                <span class="icon-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v4"></path>
+                    <path d="M12 17v4"></path>
+                    <path d="M3 12h4"></path>
+                    <path d="M17 12h4"></path>
+                    <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+                  </svg>
+                </span>
+              </div>
+              <h3>機器學習</h3>
+              <p>研究高效率訓練策略、模型壓縮與多任務泛化能力，提升大型系統在真實環境中的穩定性與擴展性。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="research-media">
+                <svg viewBox="0 0 640 480" role="img" aria-label="自然語言處理語意流示意圖">
+                  <defs>
+                    <linearGradient id="nlpBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#0a1323"></stop>
+                      <stop offset="100%" stop-color="#23153d"></stop>
+                    </linearGradient>
+                    <linearGradient id="nlpLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#64d8ff"></stop>
+                      <stop offset="100%" stop-color="#2de2c7"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="640" height="480" fill="url(#nlpBg)"></rect>
+                  <rect x="70" y="94" width="500" height="292" rx="34" fill="rgba(255,255,255,0.04)" stroke="rgba(146,160,255,0.25)"></rect>
+                  <g transform="translate(114 132)">
+                    <rect x="0" y="0" width="132" height="60" rx="18" fill="rgba(100,216,255,0.12)" stroke="rgba(100,216,255,0.35)"></rect>
+                    <rect x="164" y="0" width="118" height="60" rx="18" fill="rgba(138,107,255,0.12)" stroke="rgba(138,107,255,0.35)"></rect>
+                    <rect x="314" y="0" width="84" height="60" rx="18" fill="rgba(45,226,199,0.12)" stroke="rgba(45,226,199,0.35)"></rect>
+                    <g fill="#dffcff">
+                      <rect x="24" y="22" width="78" height="14" rx="7"></rect>
+                      <rect x="188" y="22" width="70" height="14" rx="7"></rect>
+                      <rect x="336" y="22" width="40" height="14" rx="7"></rect>
+                    </g>
+                  </g>
+                  <g stroke="url(#nlpLine)" stroke-width="4" stroke-linecap="round">
+                    <path d="M140 274C200 214 236 318 298 266C350 222 404 292 500 230"></path>
+                    <path d="M140 312C196 280 244 350 304 316C356 286 414 336 500 300" opacity="0.72"></path>
+                  </g>
+                  <g fill="#d8f9ff">
+                    <circle cx="140" cy="274" r="8"></circle>
+                    <circle cx="232" cy="290" r="8"></circle>
+                    <circle cx="298" cy="266" r="8"></circle>
+                    <circle cx="392" cy="275" r="8"></circle>
+                    <circle cx="500" cy="230" r="8"></circle>
+                  </g>
+                  <circle cx="518" cy="120" r="72" fill="#8a6bff" opacity="0.16"></circle>
+                </svg>
+                <span class="icon-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v5A2.5 2.5 0 0 1 16.5 15H11l-4 4v-4H7.5A2.5 2.5 0 0 1 5 12.5z"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3>自然語言處理</h3>
+              <p>打造更具上下文理解、知識整合與多語溝通能力的語言模型，強化推理深度與對話品質。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="research-media">
+                <svg viewBox="0 0 640 480" role="img" aria-label="電腦視覺目標辨識示意圖">
+                  <defs>
+                    <linearGradient id="cvBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#08111f"></stop>
+                      <stop offset="100%" stop-color="#122a36"></stop>
+                    </linearGradient>
+                    <linearGradient id="cvFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#64d8ff"></stop>
+                      <stop offset="100%" stop-color="#2de2c7"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="640" height="480" fill="url(#cvBg)"></rect>
+                  <rect x="86" y="82" width="468" height="316" rx="30" fill="rgba(255,255,255,0.04)" stroke="rgba(126,152,255,0.26)"></rect>
+                  <rect x="150" y="138" width="148" height="208" rx="24" fill="rgba(255,255,255,0.03)" stroke="url(#cvFrame)" stroke-width="4"></rect>
+                  <rect x="336" y="124" width="148" height="104" rx="22" fill="rgba(255,255,255,0.03)" stroke="rgba(138,107,255,0.5)" stroke-width="4"></rect>
+                  <rect x="336" y="260" width="148" height="86" rx="22" fill="rgba(255,255,255,0.03)" stroke="rgba(45,226,199,0.5)" stroke-width="4"></rect>
+                  <g fill="#d8f9ff">
+                    <circle cx="224" cy="190" r="34"></circle>
+                    <rect x="190" y="236" width="68" height="72" rx="22"></rect>
+                    <rect x="364" y="154" width="92" height="16" rx="8"></rect>
+                    <rect x="364" y="182" width="70" height="12" rx="6" opacity="0.75"></rect>
+                    <rect x="364" y="287" width="88" height="14" rx="7"></rect>
+                    <rect x="364" y="314" width="54" height="12" rx="6" opacity="0.75"></rect>
+                  </g>
+                  <g stroke="#64d8ff" stroke-width="3" opacity="0.5">
+                    <path d="M112 112h42"></path>
+                    <path d="M112 112v42"></path>
+                    <path d="M528 112h-42"></path>
+                    <path d="M528 112v42"></path>
+                    <path d="M112 368h42"></path>
+                    <path d="M112 368v-42"></path>
+                    <path d="M528 368h-42"></path>
+                    <path d="M528 368v-42"></path>
+                  </g>
+                </svg>
+                <span class="icon-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 12s3.8-6 9.5-6 9.5 6 9.5 6-3.8 6-9.5 6-9.5-6-9.5-6z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </span>
+              </div>
+              <h3>電腦視覺</h3>
+              <p>發展跨模態感知、影像生成與高解析辨識技術，讓系統能更精確理解場景與物件間的關係。</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="research-media">
+                <svg viewBox="0 0 640 480" role="img" aria-label="強化學習決策路徑示意圖">
+                  <defs>
+                    <linearGradient id="rlBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#09101d"></stop>
+                      <stop offset="100%" stop-color="#1d173d"></stop>
+                    </linearGradient>
+                    <linearGradient id="rlPath" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#2de2c7"></stop>
+                      <stop offset="100%" stop-color="#8a6bff"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="640" height="480" fill="url(#rlBg)"></rect>
+                  <g opacity="0.18" stroke="#8ea4ff">
+                    <path d="M70 110H570"></path>
+                    <path d="M70 240H570"></path>
+                    <path d="M70 370H570"></path>
+                    <path d="M110 70V410"></path>
+                    <path d="M245 70V410"></path>
+                    <path d="M380 70V410"></path>
+                    <path d="M515 70V410"></path>
+                  </g>
+                  <g stroke="url(#rlPath)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M110 338L190 272L260 308L336 194L420 230L514 138"></path>
+                  </g>
+                  <g fill="#d8f9ff">
+                    <circle cx="110" cy="338" r="12"></circle>
+                    <circle cx="190" cy="272" r="12"></circle>
+                    <circle cx="260" cy="308" r="12"></circle>
+                    <circle cx="336" cy="194" r="12"></circle>
+                    <circle cx="420" cy="230" r="12"></circle>
+                    <circle cx="514" cy="138" r="12"></circle>
+                  </g>
+                  <g transform="translate(104 110)">
+                    <rect x="0" y="0" width="120" height="52" rx="18" fill="rgba(255,255,255,0.05)" stroke="rgba(45,226,199,0.3)"></rect>
+                    <rect x="292" y="116" width="132" height="52" rx="18" fill="rgba(255,255,255,0.05)" stroke="rgba(100,216,255,0.3)"></rect>
+                    <rect x="390" y="-12" width="120" height="52" rx="18" fill="rgba(255,255,255,0.05)" stroke="rgba(138,107,255,0.3)"></rect>
+                  </g>
+                  <circle cx="510" cy="122" r="82" fill="#8a6bff" opacity="0.14"></circle>
+                </svg>
+                <span class="icon-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 12h6"></path>
+                    <path d="M12 6l6 6-6 6"></path>
+                    <path d="M4 6v12"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3>強化學習</h3>
+              <p>透過環境互動與回饋優化策略，研究在複雜決策空間中的自主學習能力與長程規劃表現。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="team">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <div class="eyebrow">團隊介紹</div>
+              <h2>由研究者、工程師與系統設計者共同驅動</h2>
+            </div>
+            <p class="lead">團隊成員具備模型研發、分散式訓練與產品化落地經驗，專注於把前沿技術轉化為可驗證的成果。</p>
+          </div>
+
+          <div class="team-grid">
+            <article class="card team-card reveal">
+              <div class="team-photo">
+                <svg viewBox="0 0 720 900" role="img" aria-label="首席科學家林若衡的科技風格肖像示意">
+                  <defs>
+                    <linearGradient id="teamOneBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#091120"></stop>
+                      <stop offset="100%" stop-color="#16284d"></stop>
+                    </linearGradient>
+                    <linearGradient id="teamOneGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#64d8ff"></stop>
+                      <stop offset="100%" stop-color="#8a6bff"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="720" height="900" fill="url(#teamOneBg)"></rect>
+                  <circle cx="548" cy="170" r="140" fill="#64d8ff" opacity="0.18"></circle>
+                  <g opacity="0.16" stroke="#93a8ff">
+                    <path d="M0 160H720"></path>
+                    <path d="M0 320H720"></path>
+                    <path d="M0 480H720"></path>
+                    <path d="M0 640H720"></path>
+                    <path d="M0 800H720"></path>
+                  </g>
+                  <g transform="translate(178 150)">
+                    <circle cx="180" cy="154" r="102" fill="#d8f9ff"></circle>
+                    <path d="M90 132c20-78 146-100 202-28 18 22 30 54 22 88-30-18-58-28-86-28-56 0-104 24-150 46-12-26-8-54 12-78z" fill="#8ab8ff"></path>
+                    <path d="M102 274c40 40 118 48 158 0v88H102z" fill="#a6e9ff" opacity="0.75"></path>
+                    <path d="M18 528c18-120 108-188 162-188s144 68 162 188" fill="none" stroke="url(#teamOneGlow)" stroke-width="22" stroke-linecap="round"></path>
+                    <rect x="88" y="382" width="184" height="176" rx="74" fill="rgba(255,255,255,0.08)" stroke="rgba(100,216,255,0.28)"></rect>
+                  </g>
+                </svg>
+              </div>
+              <h3>林若衡</h3>
+              <span class="role">首席科學家</span>
+              <p>專注於可擴展模型架構與推理系統設計，長期研究如何在大型模型中平衡效率、穩定性與可解釋性。</p>
+            </article>
+
+            <article class="card team-card reveal">
+              <div class="team-photo">
+                <svg viewBox="0 0 720 900" role="img" aria-label="語言智能研究員陳語晴的科技風格肖像示意">
+                  <defs>
+                    <linearGradient id="teamTwoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#0b1321"></stop>
+                      <stop offset="100%" stop-color="#281540"></stop>
+                    </linearGradient>
+                    <linearGradient id="teamTwoGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#2de2c7"></stop>
+                      <stop offset="100%" stop-color="#8a6bff"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="720" height="900" fill="url(#teamTwoBg)"></rect>
+                  <circle cx="156" cy="190" r="128" fill="#8a6bff" opacity="0.16"></circle>
+                  <g opacity="0.16" stroke="#8db4ff">
+                    <path d="M100 90v720"></path>
+                    <path d="M240 90v720"></path>
+                    <path d="M380 90v720"></path>
+                    <path d="M520 90v720"></path>
+                  </g>
+                  <g transform="translate(174 146)">
+                    <circle cx="186" cy="164" r="106" fill="#e0fbff"></circle>
+                    <path d="M80 170c4-82 62-138 148-138 72 0 122 52 128 138-34-18-70-28-128-28-58 0-102 10-148 28z" fill="#9ac3ff"></path>
+                    <path d="M76 154c34 18 72 28 110 28 58 0 114-18 170-54-8 52-14 90-46 126-24 28-58 46-96 46-86 0-138-76-138-146z" fill="#d8f9ff"></path>
+                    <path d="M14 548c22-128 118-204 172-204s150 76 172 204" fill="none" stroke="url(#teamTwoGlow)" stroke-width="22" stroke-linecap="round"></path>
+                    <rect x="92" y="394" width="188" height="170" rx="74" fill="rgba(255,255,255,0.08)" stroke="rgba(138,107,255,0.3)"></rect>
+                  </g>
+                </svg>
+              </div>
+              <h3>陳語晴</h3>
+              <span class="role">語言智能研究員</span>
+              <p>負責自然語言理解與多模態互動研究，擅長將語意建模、知識檢索與使用者體驗整合為完整產品能力。</p>
+            </article>
+
+            <article class="card team-card reveal">
+              <div class="team-photo">
+                <svg viewBox="0 0 720 900" role="img" aria-label="人工智慧工程師張宸宇的科技風格肖像示意">
+                  <defs>
+                    <linearGradient id="teamThreeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#09111f"></stop>
+                      <stop offset="100%" stop-color="#12323b"></stop>
+                    </linearGradient>
+                    <linearGradient id="teamThreeGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#64d8ff"></stop>
+                      <stop offset="100%" stop-color="#2de2c7"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="720" height="900" fill="url(#teamThreeBg)"></rect>
+                  <circle cx="560" cy="150" r="132" fill="#2de2c7" opacity="0.16"></circle>
+                  <g opacity="0.16" stroke="#8cb8ff">
+                    <path d="M60 120H660"></path>
+                    <path d="M60 300H660"></path>
+                    <path d="M60 480H660"></path>
+                    <path d="M60 660H660"></path>
+                  </g>
+                  <g transform="translate(164 144)">
+                    <circle cx="196" cy="160" r="108" fill="#defbff"></circle>
+                    <path d="M98 174c0-88 66-144 154-144 76 0 138 58 138 144-40-16-82-26-138-26-60 0-108 10-154 26z" fill="#86c4f8"></path>
+                    <path d="M108 312c42 34 122 34 176 0v80H108z" fill="#c9fbff" opacity="0.72"></path>
+                    <path d="M4 548c36-130 120-208 192-208s156 78 192 208" fill="none" stroke="url(#teamThreeGlow)" stroke-width="22" stroke-linecap="round"></path>
+                    <rect x="94" y="394" width="204" height="174" rx="80" fill="rgba(255,255,255,0.08)" stroke="rgba(45,226,199,0.3)"></rect>
+                  </g>
+                </svg>
+              </div>
+              <h3>張宸宇</h3>
+              <span class="role">人工智慧工程師</span>
+              <p>投入高效訓練平台、模型部署與監測系統建構，確保研究成果能穩定進入高需求、高流量的應用場景。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="projects">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <div class="eyebrow">最新消息</div>
+              <h2>從研究原型走向真實世界的智能專案</h2>
+            </div>
+            <p class="lead">以下為研究院近期推進的虛構專案，展示我們在推理、感知與協作系統上的探索方向。</p>
+          </div>
+
+          <div class="projects-grid">
+            <article class="card project-card reveal">
+              <span class="project-tag">智能決策平台</span>
+              <h3>曜星推理引擎</h3>
+              <p>一套結合多步推理與任務規劃的核心系統，能在資訊不完整的情境下生成可追蹤的分析流程，支援研究助理與企業知識工作流程。</p>
+            </article>
+
+            <article class="card project-card reveal">
+              <span class="project-tag">多模態理解</span>
+              <h3>稜鏡視覺網路</h3>
+              <p>聚焦於影像、文字與感測訊號的聯合理解，目標是在複雜場景中建立更精準的事件辨識與異常預測能力。</p>
+            </article>
+
+            <article class="card project-card reveal">
+              <span class="project-tag">協作式代理系統</span>
+              <h3>星鏈研究助手</h3>
+              <p>模擬多代理協作流程的實驗平台，可分工處理資料整理、假設生成與結果彙整，加速高密度研究任務的迭代週期。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="contact">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <div class="eyebrow">聯絡我們</div>
+              <h2>與我們一同探索下一波智能革命</h2>
+            </div>
+            <p class="lead">歡迎透過以下表單留下訊息，無論是研究合作、技術交流或人才招募，我們都期待與不同領域夥伴建立連結。</p>
+          </div>
+
+          <div class="contact-wrap">
+            <div class="glass-panel contact-info reveal">
+              <h3>開放合作與研究交流</h3>
+              <p class="lead" style="margin-top: 0.9rem;">如果您對前沿模型、智能代理系統或多模態平台有合作想法，研究團隊將在收到訊息後儘速回覆。</p>
+              <div class="info-list">
+                <div class="info-item">
+                  <strong>研究院地址</strong>
+                  <span>台北市信義區未來大道 88 號 17 樓</span>
+                </div>
+                <div class="info-item">
+                  <strong>聯絡信箱</strong>
+                  <span>研究合作專用信箱（示意）</span>
+                </div>
+                <div class="info-item">
+                  <strong>合作類型</strong>
+                  <span>學術研究、技術顧問、企業概念驗證、聯合實驗計畫</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel contact-form reveal">
+              <form id="contactForm">
+                <div class="field">
+                  <label for="name">姓名</label>
+                  <input id="name" name="name" type="text" placeholder="請輸入您的姓名" required>
+                </div>
+                <div class="field">
+                  <label for="email">電子郵件</label>
+                  <input id="email" name="email" type="email" placeholder="請輸入您的電子郵件" required>
+                </div>
+                <div class="field">
+                  <label for="message">訊息</label>
+                  <textarea id="message" name="message" placeholder="請簡述您的需求或合作方向" required></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">送出</button>
+                <div class="form-status" id="formStatus" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-layout">
+        <div class="footer-copy">© 2026 未來智能研究院．保留所有權利．台北市信義區未來大道 88 號</div>
+        <div class="footer-links">
+          <a href="#" aria-label="研究社群">研究社群</a>
+          <a href="#" aria-label="技術觀點">技術觀點</a>
+          <a href="#" aria-label="開發平台">開發平台</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    const navAnchors = navLinks.querySelectorAll("a");
+    const contactForm = document.getElementById("contactForm");
+    const formStatus = document.getElementById("formStatus");
+    const reveals = document.querySelectorAll(".reveal");
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    navAnchors.forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.18,
+      rootMargin: "0px 0px -40px 0px"
+    });
+
+    reveals.forEach((element) => revealObserver.observe(element));
+
+    contactForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      formStatus.textContent = name ? `感謝您的來訊，${name}，我們將盡快與您聯繫。` : "感謝您的來訊，我們將盡快與您聯繫。";
+      contactForm.reset();
+    });
+
+    const canvas = document.querySelector(".particle-canvas");
+    const context = canvas.getContext("2d");
+    const particles = [];
+    const particleCount = 44;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function resizeCanvas() {
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * ratio;
+      canvas.height = window.innerHeight * ratio;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function createParticle() {
+      return {
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        radius: Math.random() * 1.8 + 0.8,
+        speedX: (Math.random() - 0.5) * 0.18,
+        speedY: (Math.random() - 0.5) * 0.18,
+        alpha: Math.random() * 0.4 + 0.18
+      };
+    }
+
+    function initParticles() {
+      particles.length = 0;
+      for (let i = 0; i < particleCount; i += 1) {
+        particles.push(createParticle());
+      }
+    }
+
+    function drawParticles() {
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      particles.forEach((particle, index) => {
+        particle.x += particle.speedX;
+        particle.y += particle.speedY;
+
+        if (particle.x < -20) particle.x = window.innerWidth + 20;
+        if (particle.x > window.innerWidth + 20) particle.x = -20;
+        if (particle.y < -20) particle.y = window.innerHeight + 20;
+        if (particle.y > window.innerHeight + 20) particle.y = -20;
+
+        const gradient = context.createRadialGradient(
+          particle.x,
+          particle.y,
+          0,
+          particle.x,
+          particle.y,
+          particle.radius * 10
+        );
+        gradient.addColorStop(0, `rgba(115, 233, 255, ${particle.alpha})`);
+        gradient.addColorStop(1, "rgba(115, 233, 255, 0)");
+
+        context.fillStyle = gradient;
+        context.beginPath();
+        context.arc(particle.x, particle.y, particle.radius * 10, 0, Math.PI * 2);
+        context.fill();
+
+        for (let j = index + 1; j < particles.length; j += 1) {
+          const other = particles[j];
+          const dx = particle.x - other.x;
+          const dy = particle.y - other.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (distance < 120) {
+            context.strokeStyle = `rgba(138, 107, 255, ${(1 - distance / 120) * 0.12})`;
+            context.lineWidth = 1;
+            context.beginPath();
+            context.moveTo(particle.x, particle.y);
+            context.lineTo(other.x, other.y);
+            context.stroke();
+          }
+        }
+      });
+
+      if (!prefersReducedMotion.matches) {
+        window.requestAnimationFrame(drawParticles);
+      }
+    }
+
+    function setupParticles() {
+      resizeCanvas();
+      initParticles();
+      if (prefersReducedMotion.matches) {
+        drawParticles();
+        return;
+      }
+      window.requestAnimationFrame(drawParticles);
+    }
+
+    window.addEventListener("resize", setupParticles);
+    prefersReducedMotion.addEventListener("change", setupParticles);
+    setupParticles();
+  </script>
+
+  <!--
+    Hosting instructions:
+    1. Save this file as index.html.
+    2. GitHub Pages:
+       - Create a new public repository.
+       - Upload index.html to the repository root.
+       - In repository Settings > Pages, choose "Deploy from a branch".
+       - Select the main branch and the root folder, then save.
+       - GitHub will publish a shareable URL for the page.
+    3. Netlify Drop:
+       - Open https://app.netlify.com/drop
+       - Drag and drop this index.html file into the page.
+       - Netlify will instantly generate a shareable public link.
+  -->
+</body>
+</html>
